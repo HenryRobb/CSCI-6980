@@ -1,5 +1,7 @@
 # VIP-HTD and the Custom ResNet50 ReID Research Pipeline
 
+This guide's purpose is to recreate the omitted VIP-HTD dataset/archive: acquire the upstream frames and annotations, prepare the sequence layout, and optionally package a new `external_player_data.zip`. It also documents the downstream training, export and tracking workflow.
+
 This guide explains the original notebooks on `main`, corrects the earlier layout/model descriptions, and identifies where local settings must be adapted. The original executable notebooks and archived results are preserved. For configurable paths, dependency manifests, validation scripts and isolated outputs, use the separately maintained [`generalized` branch](https://github.com/HenryRobb/CSCI-6980/tree/generalized).
 
 ## 1. Choose reuse or retraining
@@ -68,7 +70,7 @@ You can prepare the same training input entirely in a file manager; `prepare_vip
 6. The destination should contain `<CLIP>/gt/gt.txt` and `<CLIP>/img1/*.jpg`, **without** an extra `train/`, `validation/`, `test/` or nested destination-folder level. Retain the source data and a written inventory. On the generalized branch, set `HOCKEY_VIP_DATA` to this destination before opening the training notebook.
 7. If using the original main-branch Colab extraction cell, select the **clip folders inside the destination** and compress those selected folders into `external_player_data.zip`. On extraction, the clip folders must appear directly under `/content/player_data`. Copy the ZIP to your own project storage and adapt the notebook's extraction path. The generalized notebook reads the prepared directory directly, so no ZIP is required there.
 
-This manual method replaces only dataset preparation. Continue with the training → checkpoint selection → ONNX export → custom BoT-SORT steps below. The original upstream split is flattened and the research training code creates a new clip-level split; retain your source inventory so that choice is explicit. Do not delete the original Drive ZIP until you have validated the replacement data. Recreating equivalent frames/annotations does not promise byte-identical ZIP compression, timestamps or a match to an unrecorded historical upstream revision.
+This manual method replaces only dataset preparation. Continue with the training → checkpoint selection → ONNX export → custom BoT-SORT steps below. The original upstream split is flattened and the research training code creates a new clip-level split; retain your source inventory so that choice is explicit. This guide supplies the intended reproducible replacement for the omitted ZIP: the prepared frames/annotations and, optionally, a newly packaged `external_player_data.zip`. Archive timestamps/compression can vary; the preservation goal is the usable training data. Full rebuilding has not been run in this audit.
 
 ## 4. Environment and original training behavior
 
@@ -142,6 +144,6 @@ The fixed homography and 30 FPS in `Hockey_Analytics.ipynb` are specific to the 
 
 The [final Drive preservation audit](DRIVE_PRESERVATION_AUDIT.md) supersedes the earlier search-only findings. It compares all currently listed Drive files with a fresh GitHub clone: 8,504 exact SHA-256 matches, 16 CSVs differing only in line endings, four release checkpoints with matching hashes, and six equivalent native-document/spreadsheet exports. The GPU report's ten embedded images also match. Seven match folders return complete empty listings; both CAR_VS_NYR clips match by hash.
 
-One original video, `videos/Dart_Empy_Ice.mov` (254,996,600 bytes), remains absent from GitHub and has no established reconstruction recipe. The external ZIP has the manual/script reconstruction route documented here, but it has not been rebuilt and compared with the Drive original. Keep those Drive originals until preservation/reconstruction is validated.
+The author clarified that the omitted `Dart_Empy_Ice.mov` was only used to obtain an ice screenshot; the [ice-reference recreation guide](ice_reference_recreation.md) replaces that function using preserved footage. This VIP-HTD guide is the intended reproducible replacement for `external_player_data.zip`, with manual/script preparation and optional ZIP creation. Both items are covered under the agreed equivalence criterion. Full VIP-HTD rebuilding remains unexecuted, which is an execution-validation limit rather than a preservation gap.
 
 The audit did not run training, ONNX loading/export, GPU/CPU tracking or historical-score reproduction. Full annotation validation also found nine pre-existing out-of-range boxes across six source labels, mirrored in the detector splits; these are preserved unchanged and detailed in the audit.

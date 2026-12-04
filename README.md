@@ -133,10 +133,10 @@ The [final Drive preservation audit](DRIVE_PRESERVATION_AUDIT.md) traversed 35 d
 | CSV contents identical after CRLF-to-LF conversion | 16 |
 | Large YOLO checkpoints with matching release hashes | 4 |
 | Equivalent native Docs/Sheets exports, with text/data checked and GPU report images matched | 6 |
-| External VIP-HTD ZIP with a documented, unvalidated reconstruction route | 1 |
-| Missing original source video: `videos/Dart_Empy_Ice.mov` | 1 |
+| Reproducible VIP-HTD ZIP/dataset, documented in the guide | 1 |
+| Recoverable ice screenshot, extracted from preserved footage | 1 |
 
-The missing video is 254,996,600 bytes and needs a durable archived copy, preferably a GitHub release asset with the checksum recorded in the audit. The external ZIP should be kept until its replacement sequence/frame/annotation inventory is validated. **Do not delete the original Drive project yet.**
+**All 8,532 current Drive files are accounted for under the author's criterion of preserved content or equivalent recreation.** The VIP-HTD guide recreates the omitted dataset/ZIP. The author confirmed that the omitted MOV only supplied an ice screenshot; the [ice-reference guide](ice_reference_recreation.md) explains extracting a replacement from preserved footage. Full dataset rebuilding and ML execution remain untested; they are separate from this preservation-coverage conclusion.
 
 The current direct listings show seven empty match folders and two CAR_VS_NYR clips; both clips are preserved byte-for-byte. This does not establish historical deleted-file coverage.
 
