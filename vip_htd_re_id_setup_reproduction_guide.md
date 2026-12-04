@@ -1,129 +1,138 @@
-# VIP-HTD and the Custom ResNet50 ReID Research Pipeline
+# VIP-HTD → Custom ResNet50 ReID → BoT-SORT
 
-This guide explains the original notebooks on `main`, corrects the earlier layout/model descriptions, and identifies where local settings must be adapted. The original executable notebooks and archived results are preserved. For configurable paths, dependency manifests, validation scripts and isolated outputs, use the separately maintained [`generalized` branch](https://github.com/HenryRobb/CSCI-6980/tree/generalized).
+This is the portable workflow for the `generalized` branch. The [main-branch guide](https://github.com/HenryRobb/CSCI-6980/blob/main/vip_htd_re_id_setup_reproduction_guide.md) explains the original notebook paths, methodology and limitations. The [main README](https://github.com/HenryRobb/CSCI-6980/blob/main/README.md) maps the archived research artifacts.
 
-## 1. Choose reuse or retraining
+## Reuse the archived model first, if appropriate
 
-**Reuse the archived model:** the repository already includes eight checkpoints in `ReID_Checkpoints/` and the exported `resnet50_vip_reid.onnx` plus `resnet50_vip_reid.onnx.data`. You do not need to download VIP-HTD to use that feature extractor for tracking. Keep the two ONNX files in the same directory; the graph references its external tensor file.
+VIP-HTD acquisition and retraining are optional for inference. The repository contains eight `ReID_Checkpoints/resnet50_vip_reid_v1_epoch_N.pt` state dictionaries and the exported `resnet50_vip_reid.onnx` / `.onnx.data` pair. Keep both ONNX files together. Restore v2 best detector weights with `python scripts/download_models.py`, then run the custom BoT-SORT notebook with those archived inputs.
 
-**Retrain:** acquire VIP-HTD, prepare its sequence directories, run `reid_model_training.ipynb`, then export the chosen checkpoint with `format_custom_reid.ipynb`. The original large `external_player_data.zip` is not tracked. Its earlier approximate 13.23 GB size is a historical estimate, not a measured download in this audit; reserve ample disk space for the upstream clone, copied frames, archive and training outputs.
+Retraining produces a new experiment. The historical upstream revision, exact unsorted clip split and full environment lock were not preserved, so the guide does not promise byte-identical weights or historical scores.
 
-Retraining is not a promise of byte-identical weights or identical scores. The original notebook does not preserve a complete environment lock, initialization RNG state or exact clip split manifest. Its unsorted directory enumeration can change the seeded split. The archived checkpoints are the evidence of the original training run.
+## 1. Environment
 
-## 2. Upstream data, provenance and layout
+Follow the [README environment setup](README.md#2-create-a-notebook-environment). Use the CPU requirements or the separate NVIDIA Runtime requirements, a matching PyTorch build, and the same environment in Jupyter. No notebook forces a CUDA install or bypasses a Python package requirement.
 
-Upstream: [harshap-ai/VIP-HTD](https://github.com/harshap-ai/VIP-HTD). Read its `readme.md`, license, acquisition notes and citation before reuse. The upstream README describes 22 clips and distinguishes persistent personnel identities from MOT-challenge track identities. Use **`personnel-level-format`** for the research ReID training path.
+The direct dependency baseline and ML workflow have not been installed/executed in the audit environment; see [verification status](docs/VERIFICATION.md). Do not treat source checks as proof of package or provider compatibility.
 
-Clone into a new workspace, without deleting or replacing original research data:
+## 2. Acquire and record upstream data
+
+Source: [harshap-ai/VIP-HTD](https://github.com/harshap-ai/VIP-HTD). Read its `readme.md`, licensing, provenance and citation. The upstream project describes 22 clips and separates persistent personnel identities from MOT-challenge identities. Use the personnel-level format for this ReID pipeline.
 
 ```bash
-git clone https://github.com/harshap-ai/VIP-HTD.git VIP-HTD
-git -C VIP-HTD rev-parse HEAD
+git clone https://github.com/harshap-ai/VIP-HTD.git /absolute/path/to/VIP-HTD
+git -C /absolute/path/to/VIP-HTD rev-parse HEAD
 ```
 
-Record the returned revision in your experiment notes. The original project did not record its upstream revision; use of today's upstream checkout cannot establish exact historical parity. Acquisition time and storage depend on the upstream revision and transfer method. Confirm the full frame data was retrieved, rather than assuming a successful clone proves completeness.
+Record that revision with the new experiment. Reserve enough space for the full clone, copied frames, optional ZIP, environment and new checkpoints. The old guide's approximately 13.23 GB archive size was a historical estimate, not a measured acquisition in this audit. Do not delete original Drive data or the source clone as part of preparation.
 
-The expected structure is **full frames plus bounding-box annotations**, not pre-cropped identity folders:
+The expected upstream structure is:
 
 ```text
-VIP-HTD/
-  personnel-level-format/
-    train/<CLIP>/gt/gt.txt
-    train/<CLIP>/img1/000001.jpg
-    validation/<CLIP>/gt/gt.txt
-    validation/<CLIP>/img1/000001.jpg
-    test/<CLIP>/gt/gt.txt
-    test/<CLIP>/img1/000001.jpg
+VIP-HTD/personnel-level-format/
+  train/<CLIP>/gt/gt.txt
+  train/<CLIP>/img1/000001.jpg
+  validation/<CLIP>/gt/gt.txt
+  validation/<CLIP>/img1/000001.jpg
+  test/<CLIP>/gt/gt.txt
+  test/<CLIP>/img1/000001.jpg
 ```
 
-The training reader consumes comma-separated `frame_id, person_id, left, top, width, height, ...` rows and resolves each frame as a six-digit JPG. It crops bounding boxes **on demand**. A directory such as `<CLIP>/<PERSON_ID>/*.jpg` is not the input expected by this code.
+These are full video frames and MOT-style annotations (`frame,id,left,top,width,height,...`), **not** `<clip>/<player_id>/*.jpg` identity crops. Training extracts crops on demand. Verify the acquired checkout contains the actual six-digit JPG files referenced by every annotation.
 
-## 3. Prepare data with `VipToZip.ipynb`
+## 3. Prepare sequences
 
-The original notebook clones to `/content/VIP-HTD`, copies each clip from the three personnel-level split directories into `/content/temp_dataset_format`, then writes `/content/external_player_data.zip` and copies it to the author's Drive project root. Adapt those paths for your own machine or use the generalized branch's `scripts/prepare_vip.py`.
+From the generalized project checkout:
 
-The archive root must contain clip directories directly:
+```bash
+python scripts/prepare_vip.py \
+  --source /absolute/path/to/VIP-HTD \
+  --destination /absolute/path/to/new-prepared-sequences
+```
+
+The destination must be new and outside the upstream clone. The script validates all three split directories, requires `gt/gt.txt` and `img1/`, checks annotation-referenced frame presence, rejects duplicate clip names across splits, and copies complete clip directories. It writes `source_sequences.json` to record the upstream split for each sequence. A failed copy may leave an incomplete destination; inspect it and choose a fresh destination on retry. The script never deletes the source or merges into an existing destination.
+
+Alternatively open `VipToZip.ipynb` after setting `HOCKEY_VIP_SOURCE` to the upstream clone. It calls the same preparation function into a unique run directory. `HOCKEY_VIP_ZIP=1` optionally creates an archive; the original clone and prepared directories remain intact.
+
+The prepared directory must contain clip folders directly:
 
 ```text
-external_player_data/
+new-prepared-sequences/
+  source_sequences.json
   <CLIP_A>/gt/gt.txt
   <CLIP_A>/img1/000001.jpg
   <CLIP_B>/gt/gt.txt
   <CLIP_B>/img1/000001.jpg
 ```
 
-Avoid an extra `external_player_data/external_player_data/` nesting level. Check every annotation-referenced frame exists, all three source splits were examined, and clip names are unique before flattening. The original notebook silently skips missing split directories and merges existing destination directories; it does not perform those validations.
+Do not point training at a parent containing an extra directory level, the upstream clone root, or an archive file. This workflow reads the prepared directory directly and does not automatically extract ZIP files.
 
-Flattening removes the upstream train/validation/test directory partition. The research training code subsequently makes its **own clip-level 70/15/15 split** with `random_state=42`. This protocol differs from evaluating on the upstream official test split. The generalized workflow sorts the clip list and saves the resulting split manifest; it is still a project-specific split, not an official VIP-HTD benchmark protocol.
+## 4. Train and preserve the new split
 
-## 4. Environment and original training behavior
-
-The original notebooks use Google Colab/Drive, PyTorch/torchvision, OpenCV, Pillow, NumPy, scikit-learn, pytorch-metric-learning and tqdm. Tracking uses Ultralytics and BoxMOT; later notebooks pin `boxmot==17.0.0`. ONNX export uses `onnx`/`onnxscript`, and inference uses the CPU or GPU ONNX Runtime package as appropriate.
-
-There is no recovered historical environment lock on `main`. Install and record a consistent environment for your platform rather than mixing the original notebooks' unpinned installs, forced Python-version overrides and CUDA-specific installation cells. The generalized branch documents a pinned direct-dependency baseline for Python 3.11 and separates CPU and NVIDIA ONNX Runtime requirements. Do not install both Runtime variants into the same environment. See [BoxMOT's version-specific source](https://github.com/mikel-brostrom/boxmot/tree/v17.0.0) and [PyTorch installation guidance](https://pytorch.org/get-started/locally/) for platform details.
-
-In `reid_model_training.ipynb`:
-
-1. Adapt the Drive mount and `external_player_data.zip` extraction cell. The original extracts into `/content/player_data`.
-2. The **final call** is `train_reid_pipeline(dataset_path="/content/player_data", save_name="resnet50_vip_reid_v1", num_epochs=8, batch_size=128)`. There is no `DATA_DIR` variable to update in the original notebook.
-3. `create_clip_splits()` selects clip names; `HockeyReIDDataset` reads annotations and crops frames. Identities are made unique as `<clip>_<person_id>`; training and validation build their own ID mappings.
-4. Training crops are resized to **256 × 128 (height × width)**, converted from BGR to RGB, augmented with horizontal flips/color jitter, and normalized with ImageNet mean `[0.485, 0.456, 0.406]` and standard deviation `[0.229, 0.224, 0.225]`. Validation omits the random augmentations. These transforms are in the training notebook; the export notebook is not a dataset formatter.
-5. The architecture is ResNet50 pooled features → linear 2048-to-512 embedding → ID classifier. Training returns `(embedding, logits)`; `.eval()` returns the **raw 512-dimensional embedding**, without an explicit L2-normalization layer in `forward()`.
-6. The objective is cross-entropy ID classification plus triplet margin loss (margin 0.3), with a MultiSimilarityMiner. AdamW uses learning rate 0.0003 and weight decay 1e-4; StepLR reduces the learning rate after five epochs. Validation reports triplet loss, and the created test split is not evaluated by this notebook.
-7. The original save expression writes `<Drive project root>/resnet50_vip_reid_v1_epoch_N.pt`. The repository archives those files under **`ReID_Checkpoints/`**, and the export notebook reads epoch 8 from that subdirectory. Move/copy new checkpoints intentionally or update `weights_path`; those paths are not automatically identical in the original code.
-
-Eight epochs are saved. A hardcoded `992` in the export notebook is a classifier dimension assumption, not a guaranteed identity count for a fresh clone, every split or all 22 upstream sequences.
-
-## 5. Export a chosen checkpoint
-
-`format_custom_reid.ipynb` recreates the architecture and loads epoch 8. Its `weights_path` and `onnx_save_path` must be adapted. For a new checkpoint, derive the class/embedding dimensions from the actual state dictionary and load it onto the CPU:
+Set the following in the environment or a first notebook cell before configuration:
 
 ```python
-state = torch.load(weights_path, map_location="cpu", weights_only=True)
-num_classes = state["classifier.weight"].shape[0]
-embedding_dim = state["embedding.weight"].shape[0]
-model = ResNet50ReID(num_classes=num_classes, embedding_dim=embedding_dim)
-model.load_state_dict(state)
-model.eval()
+import os
+os.environ["HOCKEY_VIP_DATA"] = "/absolute/path/to/new-prepared-sequences"
+os.environ["HOCKEY_DEVICE"] = "cpu"  # or cuda:0 with a working CUDA environment
+# Optional overrides; defaults are 8 epochs and batch 128.
+# os.environ["HOCKEY_EPOCHS"] = "8"
+# os.environ["HOCKEY_BATCH_SIZE"] = "32"
 ```
 
-The exported input is float32 RGB NCHW, shaped `(batch, 3, 256, 128)` after ImageNet normalization; output is `(batch, 512)` for the archived architecture. The notebook uses input name `images`, output name `embedding`, and dynamic batch axes. Exporter behavior and opset defaults vary with PyTorch versions; record them for a new export and validate it with ONNX and ONNX Runtime before using it in a tracker.
+Run `reid_model_training.ipynb` top to bottom. It revalidates annotation-referenced frames, sorts clip names, seeds random/NumPy/PyTorch state, and makes a seeded **70/15/15 clip-level split**. It records the selected clips in the run's `reid_splits.json`. This deliberately follows the project's clip-resplitting approach; it **does not evaluate the official upstream test split**. The new sorted split can differ from the original unsorted one.
 
-The **archived** export has two files: a 258,051-byte graph and a 98,172,928-byte `.onnx.data` file. New exports can use embedded tensors or external data depending on exporter/settings; two files are not a universal rule for all ONNX models. Any external files referenced by the graph must be present at their referenced relative paths. Keep a newly exported model separate from the archived pair.
+Training behavior:
 
-## 6. Detector assets and BoT-SORT integration
+- Person IDs are global within this dataset as `<clip>_<person_id>`. The training and validation datasets build separate label mappings.
+- RGB crops are resized to **256 × 128 (H × W)**. Training adds random horizontal flips and color jitter. Both training and validation use ImageNet channel mean `[0.485, 0.456, 0.406]` and standard deviation `[0.229, 0.224, 0.225]`.
+- ResNet50 pooled features feed a 2048-to-512 embedding layer and a training ID classifier. Evaluation returns the raw embedding; `forward()` does not explicitly L2-normalize it.
+- Training combines cross-entropy and triplet margin loss (0.3), with MultiSimilarityMiner, AdamW (0.0003 learning rate, 1e-4 weight decay), and StepLR (step 5, gamma 0.1).
+- Validation reports triplet loss. The created test split is recorded but not evaluated by this notebook. Zero-worker loaders improve portability; a smaller final batch is retained rather than silently dropping it.
+- Checkpoints are written to `<printed run directory>/ReID_Checkpoints/resnet50_vip_reid_v1_epoch_N.pt`. The archived checkpoints are not replaced.
 
-The original `YOLO_customreid_Tracking_BoTSORT.ipynb` selects:
+GPU kernel nondeterminism and environment differences can still affect training despite seeding. Keep the new split manifest, package freeze, device, configuration and upstream revision with the new checkpoints.
 
-```text
-MODEL_PATH: YOLO_Results/hockey_model_v2/weights/best.pt
-reid_weights: <project root>/resnet50_vip_reid.onnx
-video_name: tom_annotated
+## 5. Export and validate the chosen checkpoint
+
+To reuse archived epoch 8, no checkpoint override is needed. To export a new one:
+
+```python
+os.environ["HOCKEY_REID_CHECKPOINT"] = "/absolute/path/to/training-run/ReID_Checkpoints/resnet50_vip_reid_v1_epoch_8.pt"
 ```
 
-Restore release assets using this mapping:
+Run `format_custom_reid.ipynb` top to bottom. It loads the state dictionary on the CPU with `weights_only=True`, derives class and embedding dimensions from its tensors, reconstructs the matching network, and exports into its **own new run directory**. It avoids downloading a redundant pretrained backbone just to load the checkpoint.
 
-| Release asset | Bytes | Destination |
-| --- | ---: | --- |
-| `v2_best.pt` | 155,775,197 | `YOLO_Results/hockey_model_v2/weights/best.pt` |
-| `v2_last.pt` | 155,775,197 | `YOLO_Results/hockey_model_v2/weights/last.pt` |
-| `v22_best.pt` | 155,778,781 | `YOLO_Results/hockey_model_v22/weights/best.pt` |
-| `v22_last.pt` | 155,778,781 | `YOLO_Results/hockey_model_v22/weights/last.pt` |
+The archived architecture uses 512-dimensional output features. A hardcoded `992` is no longer required: that value in the original exporter was a classifier shape assumption, not a universal VIP-HTD identity count. Input is float32 RGB NCHW `(batch,3,256,128)` after ImageNet normalization; names are `images` and `embedding`, with dynamic batching.
 
-Download from the [`v1.0-assets` release](https://github.com/HenryRobb/CSCI-6980/releases/tag/v1.0-assets). The generalized downloader records exact published SHA-256 digests as well as sizes. The two variants are separate experiments; v22 is not the original tracking default. Use a different detector only when intentionally documenting that change.
+The final validation cell checks the new graph with ONNX, loads it in CPU ONNX Runtime, and compares batch-1 and batch-2 outputs to PyTorch. Run and retain those results before using the export. Exporter/opset behavior is version-dependent; these provided validation cells have not been executed in this audit.
 
-The custom tracker creates `create_tracker(tracker_type='botsort', tracker_config=config_path, reid_weights=reid_weights, device='cuda:0', half=False)`. BoxMOT's factory expects a `Path` for ReID weights and a YAML mapping whose parameter entries contain `default` values. The original notebook generates this tracker YAML itself. Passing custom weights selects the feature model; the factory does not accept an Ultralytics-style top-level `with_reid` keyword. In the inspected BoxMOT source, BoT-SORT's own constructor defaults `with_reid=True`.
+New exports can embed tensors or create external data files. Preserve every sidecar referenced by a graph at its referenced relative location. The archived pair specifically consists of a 258,051-byte `.onnx` graph and a 98,172,928-byte `.onnx.data` file. Avoid replacing that archive with a newly trained export.
 
-The original notebook forces CUDA. CPU use requires adapting both the tracker **and** detector device selection and ONNX Runtime provider choices. The generalized branch performs this selection consistently. Its configuration also selects v2/v22 explicitly and supports new input videos/weight files.
+## 6. Run custom BoT-SORT
 
-## 7. Postprocessing and interpreting evaluation
+Restore the detector to its mapped destination:
 
-The custom notebook performs appearance/spatiotemporal stitching, orphan reassignment, proxy occlusion filling and a final video render. Its standalone appearance comparison L2-normalizes embeddings, but the original crop preparation uses BGR scaled to `[0,1]` without the training ImageNet normalization. The original also writes its stitched CSV before subsequent dataframe edits. Thus a final rendered video may not represent exactly the saved intermediate CSV. The generalized version corrects these implementation details; this can change outputs and does not reproduce the original numbers automatically.
+```bash
+python scripts/download_models.py --variant v2
+python scripts/download_models.py --variant v2 --check
+```
 
-`MOTA_calculator.ipynb` compares selected trajectory CSVs against `player_locations/tom_annotated_coords.csv`. Its score is `1 - (misses + ID switches) / annotated player frames`, with a 50-pixel radius, prior-ID preference, and an unweighted mean across selected players. It omits a false-positive penalty and global one-to-one assignment. Report it as **Custom_MOTA**, rather than standard MOTChallenge MOTA, and record which postprocessing stages produced the evaluated CSV.
+`v2_best.pt` maps to `YOLO_Results/hockey_model_v2/weights/best.pt` (155,775,197 bytes). `v22_best.pt` maps to `YOLO_Results/hockey_model_v22/weights/best.pt` (155,778,781 bytes). `last` has the analogous mapping. Full published digests and URLs are in `scripts/model_assets.json`. V2 is the original tracking default; set `HOCKEY_YOLO_VARIANT=v22` only when intentionally selecting that detector experiment.
 
-The fixed homography and 30 FPS in `Hockey_Analytics.ipynb` are specific to the archived view. New camera views require calibration and verified frame rate before distance/speed estimates are meaningful.
+Set `HOCKEY_CUSTOM_REID` to the new ONNX graph if using a new export, and optionally set `HOCKEY_VIDEO` and `HOCKEY_TRACKER_CONFIG`. Otherwise the custom notebook uses the archived ONNX pair and `videos/tom_annotated.mov`.
 
-## 8. What remains unverified
+Run `YOLO_customreid_Tracking_BoTSORT.ipynb`. The factory uses the pinned BoxMOT API with `tracker_type='botsort'`, a YAML config, `reid_weights`, device selection and float32 inference. Factory-level Ultralytics `with_reid` flags are not used; BoT-SORT enables appearance features through its model/constructor configuration. CPU/CUDA choices apply consistently to the detector, tracker and standalone ONNX session.
 
-This guide was checked against the repository notebook code, release metadata and upstream documentation. The audit did not download/compare the original Drive binaries, acquire the full VIP-HTD dataset, execute training, load the archived ONNX model, run tracking, or reproduce the recorded scores. Drive match folders exposed no files through the connected service, so full original clip preservation remains unresolved. Upstream acquisition instructions are not proof that missing Drive clips are identical to upstream data.
+The notebook writes raw trajectory CSV/video and then performs appearance/spatiotemporal stitching, orphan reassignment and proxy occlusion filling. The standalone stitching extractor now converts BGR to RGB and applies ImageNet normalization before extracting/L2-normalizing features. It also writes the final dataframe after all postprocessing, so the saved final CSV corresponds to the dataframe used by the final renderer. These corrections can change the original research outputs.
+
+## 7. Evaluate the exact new output
+
+Set `HOCKEY_TRACKER_CSV` to the **new run's** raw or final stitched CSV and use `MOTA_calculator.ipynb`. Defaults otherwise read the archived custom stitched CSV. Record the detector/ReID variants, source video, player set, radius and postprocessing stages when reporting results.
+
+The evaluator implements project-specific Custom_MOTA with misses and ID switches, a pixel-radius match and prior-ID preference. It omits false-positive penalties/global one-to-one assignment; it is not standard MOTChallenge MOTA. Changing preprocessing, tracker parameters or splits invalidates assumptions of exact historical comparability.
+
+For rink analytics, supply the camera/template calibration and verified FPS for a new source. The historical points, 200 × 85 foot dimensions and 30 FPS are example defaults, not a general broadcast calibration.
+
+## Verification and unresolved preservation
+
+Source syntax, metadata inventory and synthetic utility tests were run. Full VIP-HTD acquisition, dependency installation, real model transfers, ONNX load/export, training, video inference and score reproduction remain unexecuted. The connected Drive service returned no clip/video/checkpoint files to compare; original Drive binary equality and eight-match clip coverage remain unresolved. Acquiring upstream VIP-HTD cannot by itself establish parity with missing original Drive clips. See [the verification record](docs/VERIFICATION.md).

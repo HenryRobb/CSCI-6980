@@ -1,0 +1,3 @@
+# CPU / macOS baseline; use requirements-gpu.txt for NVIDIA ONNX inference.
+-r requirements-common.txt
+onnxruntime==1.24.3

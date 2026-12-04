@@ -1,4 +1,26 @@
-YOLO_Results/hockey_model_v22/weights/last.pt
-YOLO_Results/hockey_model_v2/weights/v2_best.pt
-YOLO_Results/hockey_model_v2/weights/v2_last.pt
-YOLO_Results/hockey_model_v22/weights/best.pt
+# Local environments and notebook state
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+.env
+
+# All new experiments are isolated from the archived inputs.
+/runs/
+/VIP-HTD/
+/external_player_data/
+/external_player_data.zip
+*.part
+
+# Release weights are restored by scripts/download_models.py.
+/YOLO_Results/hockey_model_v2/weights/*.pt
+/YOLO_Results/hockey_model_v22/weights/*.pt
+
+# Pretrained backbones may be downloaded by Ultralytics / BoxMOT.
+/yolov8*.pt
+/osnet_*_msmt17.pt
+/resnet50_msmt17.pt
+
+# Tracked research artifacts remain tracked; no blanket video/dataset/checkpoint ignores.

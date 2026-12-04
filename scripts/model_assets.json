@@ -1,0 +1,42 @@
+{
+  "release": "v1.0-assets",
+  "metadata_checked": "2026-12-04",
+  "assets": [
+    {
+      "release_file": "v22_best.pt",
+      "variant": "v22",
+      "checkpoint": "best",
+      "destination": "YOLO_Results/hockey_model_v22/weights/best.pt",
+      "size_bytes": 155778781,
+      "sha256": "758e02f07012ec1adb3b9e1418c78486384cc3bc5c5bea135b11b58af8858da4",
+      "url": "https://github.com/HenryRobb/CSCI-6980/releases/download/v1.0-assets/v22_best.pt"
+    },
+    {
+      "release_file": "v22_last.pt",
+      "variant": "v22",
+      "checkpoint": "last",
+      "destination": "YOLO_Results/hockey_model_v22/weights/last.pt",
+      "size_bytes": 155778781,
+      "sha256": "758e02f07012ec1adb3b9e1418c78486384cc3bc5c5bea135b11b58af8858da4",
+      "url": "https://github.com/HenryRobb/CSCI-6980/releases/download/v1.0-assets/v22_last.pt"
+    },
+    {
+      "release_file": "v2_best.pt",
+      "variant": "v2",
+      "checkpoint": "best",
+      "destination": "YOLO_Results/hockey_model_v2/weights/best.pt",
+      "size_bytes": 155775197,
+      "sha256": "ee58ff528054a78da41a83be4a3695af1b9327bd224bdd8762bad29f58f1af3e",
+      "url": "https://github.com/HenryRobb/CSCI-6980/releases/download/v1.0-assets/v2_best.pt"
+    },
+    {
+      "release_file": "v2_last.pt",
+      "variant": "v2",
+      "checkpoint": "last",
+      "destination": "YOLO_Results/hockey_model_v2/weights/last.pt",
+      "size_bytes": 155775197,
+      "sha256": "ee58ff528054a78da41a83be4a3695af1b9327bd224bdd8762bad29f58f1af3e",
+      "url": "https://github.com/HenryRobb/CSCI-6980/releases/download/v1.0-assets/v2_last.pt"
+    }
+  ]
+}
