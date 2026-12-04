@@ -23,7 +23,7 @@ git clone https://github.com/harshap-ai/VIP-HTD.git /absolute/path/to/VIP-HTD
 git -C /absolute/path/to/VIP-HTD rev-parse HEAD
 ```
 
-Record that revision with the new experiment. Reserve enough space for the full clone, copied frames, optional ZIP, environment and new checkpoints. The old guide's approximately 13.23 GB archive size was a historical estimate, not a measured acquisition in this audit. Do not delete original Drive data or the source clone as part of preparation.
+Record that revision with the new experiment. The audit inspected upstream revision `2b3c35a0078d8e56e80b498acdf9b822a235cef4` and confirmed its 14 train, 1 validation and 7 test personnel sequence directories, each exposing `gt/`, `img1/` and `seqinfo.ini`. Reserve enough space for the full clone, copied frames, optional ZIP, environment and new checkpoints. Drive metadata records 14,200,271,821 bytes (14.20 GB / 13.23 GiB) for the original archive; its contents have not been reconstructed and compared in this audit. Do not delete original Drive data or the source clone as part of preparation.
 
 The expected upstream structure is:
 
@@ -65,6 +65,20 @@ new-prepared-sequences/
 ```
 
 Do not point training at a parent containing an extra directory level, the upstream clone root, or an archive file. This workflow reads the prepared directory directly and does not automatically extract ZIP files.
+
+### Manual preparation without the project script
+
+You can prepare the same training input entirely in a file manager; `prepare_vip.py` is optional.
+
+1. Obtain the upstream VIP-HTD files from the linked repository. You can use GitHub's **Code → Download ZIP** and extract it, or clone it. Confirm the actual frame images were acquired; a folder containing only annotations or Git LFS pointer text is insufficient.
+2. Create a **new empty destination folder**, for example `external_player_data_manual`, outside the upstream checkout and outside the archived project inputs.
+3. Open `VIP-HTD/personnel-level-format/train`. Copy each **whole clip folder** into the new destination, preserving its name and all contents. A copied clip must contain `gt/gt.txt` and `img1/` directly inside it.
+4. Repeat for `personnel-level-format/validation` and `personnel-level-format/test`. If a clip name already exists, stop and compare it; do not silently replace or merge folders. Check every source clip has a destination, and record the upstream revision/download date and original split for each clip. The upstream README describes 22 sequences, but compare against the actual acquired revision rather than blindly forcing that count.
+5. Open several copied clips and then check all annotations against their frames. Each annotation row's first value is a frame number: frame `1` requires `img1/000001.jpg`, frame `42` requires `img1/000042.jpg`, and so on. The next values are person ID and the box's left, top, width and height. The training notebook creates person crops from those full frames; do not create player-ID image directories instead.
+6. The destination should contain `<CLIP>/gt/gt.txt` and `<CLIP>/img1/*.jpg`, **without** an extra `train/`, `validation/`, `test/` or nested destination-folder level. Retain the source data and a written inventory. On the generalized branch, set `HOCKEY_VIP_DATA` to this destination before opening the training notebook.
+7. If using the original main-branch Colab extraction cell, select the **clip folders inside the destination** and compress those selected folders into `external_player_data.zip`. On extraction, the clip folders must appear directly under `/content/player_data`. Copy the ZIP to your own project storage and adapt the notebook's extraction path. The generalized notebook reads the prepared directory directly, so no ZIP is required there.
+
+This manual method replaces only dataset preparation. Continue with the training → checkpoint selection → ONNX export → custom BoT-SORT steps below. The original upstream split is flattened and the research training code creates a new clip-level split; retain your source inventory so that choice is explicit. Do not delete the original Drive ZIP until you have validated the replacement data. Recreating equivalent frames/annotations does not promise byte-identical ZIP compression, timestamps or a match to an unrecorded historical upstream revision.
 
 ## 4. Train and preserve the new split
 
@@ -135,4 +149,8 @@ For rink analytics, supply the camera/template calibration and verified FPS for 
 
 ## Verification and unresolved preservation
 
-Source syntax, metadata inventory and synthetic utility tests were run. Full VIP-HTD acquisition, dependency installation, real model transfers, ONNX load/export, training, video inference and score reproduction remain unexecuted. The connected Drive service returned no clip/video/checkpoint files to compare; original Drive binary equality and eight-match clip coverage remain unresolved. Acquiring upstream VIP-HTD cannot by itself establish parity with missing original Drive clips. See [the verification record](docs/VERIFICATION.md).
+The [final Drive preservation audit](DRIVE_PRESERVATION_AUDIT.md) supersedes the earlier search-only findings. It compares all currently listed Drive files with a fresh GitHub clone: 8,504 exact SHA-256 matches, 16 CSVs differing only in line endings, four release checkpoints with matching hashes, and six equivalent native-document/spreadsheet exports. The GPU report's ten embedded images also match. Seven match folders return complete empty listings; both CAR_VS_NYR clips match by hash.
+
+One original video, `videos/Dart_Empy_Ice.mov` (254,996,600 bytes), remains absent from GitHub and has no established reconstruction recipe. The external ZIP has the manual/script reconstruction route documented here, but it has not been rebuilt and compared with the Drive original. Keep those Drive originals until preservation/reconstruction is validated.
+
+The audit did not run training, ONNX loading/export, GPU/CPU tracking or historical-score reproduction. Full annotation validation also found nine pre-existing out-of-range boxes across six source labels, mirrored in the detector splits; these are preserved unchanged and detailed in the audit.

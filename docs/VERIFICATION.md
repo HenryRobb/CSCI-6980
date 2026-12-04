@@ -1,21 +1,26 @@
 # Verification record — December 4, 2026
 
-## Scope
+The [final Drive preservation audit](../DRIVE_PRESERVATION_AUDIT.md) supersedes the initial search-only, metadata-only preservation review. It gives the complete current inventory, per-category evidence, missing source video, external archive reconstruction limits and known original label defects.
 
-Baseline research commit: `ba618f734d19e511d3a2a25089ad596203c27cb5`. Before this work, `main` and `research-reproducibility` both pointed to that commit. The generalized branch is separate, with no PR or planned merge to main. Main changes are limited to the README and repository-only VIP-HTD guide.
+## Actual preservation checks completed
 
-The environment had standard-library Python 3.9 but no PyTorch, NumPy, pandas, PyYAML, IPython, notebook validator or GPU execution stack. Source/configuration files and the complete recursive repository metadata tree were retrieved through the connected GitHub service. This was a source-only local test workspace, not a full fresh clone of all binary data.
+- Fully cloned main commit `ea9806de9ad4845026e08c158aef234e61a77a36`: 8,529 tracked files. Independently computed SHA-256 for every tracked file.
+- Traversed all returned pages of the Drive project: 31 root items, 35 directories including root, 49 pages, 8,532 files. No listing errors or unresolved shortcuts.
+- Retrieved SHA-256 metadata for all 8,526 non-native Drive files. Of these, 8,504 exactly match GitHub file hashes and 16 CSVs are byte-identical after CRLF-to-LF conversion. All four actual release assets were downloaded and verified against expected sizes/SHA-256, then passed an offline check; these hashes also match Drive.
+- Compared all populated values from two native Sheets with archived XLSX data, including a formula-mode read; compared all retrieved text from four native Docs with Word exports. All ten embedded images in the GPU report match a fresh export by SHA-256.
+- Confirmed both CAR_VS_NYR clips by hash. Seven other match folders have complete empty listings, superseding the earlier inaccessible-folder characterization. This does not audit historical deleted content.
+- Confirmed image/annotation filename pairing: 2,101 SHL, 1,680 train, 421 validation, no overlap and full SHL split coverage.
+- Ran full annotation parsing against the fresh clone. It finds nine pre-existing source boxes with center X above 1, mirrored in train/validation labels (18 reported locations). The strict verifier exits with failure for those preserved data defects; these were not visible to the earlier metadata-only check.
 
-## Checks performed
+One source video, `videos/Dart_Empy_Ice.mov` (254,996,600 bytes), is absent from GitHub and lacks a reconstruction recipe. The external 14,200,271,821-byte VIP-HTD ZIP has manual/scripted reconstruction instructions, but full recreation and comparison remain unexecuted. Keep those Drive originals.
 
-- Unit tests for verified download reuse, corrupt/oversized/interrupted response handling, atomic replacement, refusal to overwrite without force, and temporary-file cleanup.
-- Pairing tests covering missing/orphan annotations, duplicate image stems, invalid classes/coordinates, empty negative labels and train/validation leakage.
-- Configuration tests covering paths with spaces, an external input root, unique run outputs, preservation of tracked YAML, and rejection of archived directories as output roots.
-- VIP preparation tests covering preservation/refusal to overwrite, missing annotation-referenced frames, and duplicate clip names across splits.
-- Python source compilation of the helper scripts and every code cell in all 18 generalized notebooks, plus checks for personal Drive setup and stale outputs. These are source checks, not full notebook execution.
-- Complete GitHub tree metadata inventory: 2,101 SHL image/annotation pairs, 1,680 training pairs and 421 validation pairs; no unmatched stems, duplicate stems, train/validation filename overlap or missing SHL split coverage. Archived ReID checkpoint and ONNX pair sizes matched the recorded snapshot.
-- Release metadata inspection: exact sizes, URLs and SHA-256 digests for all four `v1.0-assets` files are recorded in `scripts/model_assets.json`.
-- Readback and repository-tree comparison after publication verify the limited main changes and preservation of unchanged artifacts on the generalized branch.
+## Portable-code checks completed
+
+- **12 unit tests passed:** download reuse, corrupt/oversized/interrupted response handling, atomic replacement and cleanup; invalid/missing/orphan/duplicate annotations; split leakage; paths with spaces and external data roots; unique outputs; archived-directory output protection; and VIP preparation preservation, missing frames and duplicate names.
+- **18 notebooks / 176 code cells passed** Python syntax and portability checks, including checks for stale output and mandatory personal Drive setup.
+- All 18 configuration cells executed with simulated CPU availability. That check tests root discovery and output creation, not real PyTorch availability or model execution.
+- Helper scripts and tests compiled successfully with a workspace-local bytecode cache.
+- Published source-file hashes were compared with the locally checked files. Main changes remain documentation only; original research artifacts are preserved. No PR or merge was created.
 
 ## Re-run checks
 
@@ -29,19 +34,18 @@ python scripts/verify_repository.py --archive
 python scripts/download_models.py --variant all --checkpoint both --check
 ```
 
-The last command requires actual release assets. The dataset command on a full clone additionally parses annotation contents. The metadata-only equivalent is `python scripts/verify_repository.py --tree-json /absolute/path/tree.json --archive`; it checks names and recorded sizes only. The `.onnx` size check is not a model-load test, and size verification does not replace hashing.
+The archive verification command is **expected to fail** on the nine original out-of-range source boxes and their split copies. File pairing and size checks pass. Do not interpret that failure as missing files or silently modify historical annotations to make the command green. A data-cleaning experiment belongs on the generalized branch with its effects recorded.
 
-## Not executed / not verified
+`--tree-json /absolute/path/tree.json --archive` checks names and recorded sizes only and therefore cannot detect these label-content defects. It refuses a truncated tree. Release `--check` requires downloaded assets and verifies exact sizes/hashes. No size or checksum check establishes model loadability by itself.
 
-- Full fresh binary clone and byte-content dataset validation. Inventory checks used remote paths/sizes, rather than decoded image or label files.
-- Dependency installation/resolution, `pip check`, or platform-specific GPU/provider compatibility. The pinned direct-dependency baseline is proposed for execution, not a tested environment lock.
-- Actual release binary transfers or hashing of downloaded release files; the manifest digests are published metadata. Unit tests use synthetic bytes.
-- VIP-HTD download, complete upstream frame validation and training. The preparation script was tested with small synthetic sequence fixtures only.
-- ReID/detector training, ONNX export/load/equivalence tests, GPU/CPU tracking, video codec output, calibration accuracy or historical-score reproduction.
-- Drive/GitHub binary checksums or complete original clip coverage. The Drive connector exposed 11 top-level project items and eight match directories, but returned no files inside those match folders, `videos`, or `ReID_Checkpoints`. An empty listing is inconclusive.
+## Still not executed
 
-GitHub contains only `clips/CAR_VS_NYR/001.mp4` and `002.mp4`; seven of the eight Drive match-folder names have no corresponding files under `clips/`. Even for the two archived clips, binary equality against Drive remains unverified. Fetching upstream VIP-HTD later would not, by itself, prove equivalence to the original Drive clips.
+- Installation/resolution and `pip check` for the proposed complete ML dependency baseline; actual CPU/CUDA/ONNX provider compatibility.
+- Full VIP-HTD acquisition, sequence/frame/annotation parity with the original ZIP, or byte-identical ZIP reproduction. Upstream revision `2b3c35a0078d8e56e80b498acdf9b822a235cef4` was inspected for the 14/1/7 personnel sequence layout and every clip's `gt/`, `img1/`, `seqinfo.ini` structure; the original research's upstream revision is unknown.
+- Detector/ReID training, real ONNX loading/export/equivalence, video inference/codec output, calibration accuracy or historical-score reproduction.
+- Preservation of the missing `Dart_Empy_Ice.mov` video in GitHub. The GitHub connector has no release-asset upload action; this audit records the needed copy and checksum rather than claiming it is archived.
+- Google collaboration metadata, comments, permissions and revision history are outside the content-equivalence audit. Native document page layout was not rendered/compared.
 
-## Changes that can alter outputs
+## Behavior changes on generalized
 
-Sorted seeded data preparation/splits, environment versions, tracker parameter naming corrections, CPU/CUDA precision choice, empty-frame handling, custom stitching RGB/ImageNet normalization and final CSV persistence can change outputs relative to the original notebooks. The original code/results remain on main. No new performance or accuracy claims are made from this adaptation.
+Sorted seeded data preparation/splits, dependency versions, tracker parameter-name corrections, CPU/CUDA precision selection, empty-frame handling, custom stitching RGB/ImageNet normalization and final CSV persistence can change results relative to main. The original code/results remain on main. No new performance or accuracy claims follow from source checks or file preservation.

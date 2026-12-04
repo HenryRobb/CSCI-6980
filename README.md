@@ -203,6 +203,12 @@ The branch also fixes issues that affect execution/interpretation: release name 
 
 ## 7. Verification limits and preservation gaps
 
-The [verification record](docs/VERIFICATION.md) distinguishes source checks, synthetic utility tests and metadata inventory from actual binary/model execution. The original Drive binary comparison, full eight-match clip coverage, dependency installation, release binary downloads, VIP-HTD acquisition, ONNX loading, training and video inference were not completed in this audit environment. Retain original Drive files until independent coverage and checksum verification succeeds.
+The [final Drive preservation audit](DRIVE_PRESERVATION_AUDIT.md) compares all 8,532 currently listed Drive files with a full fresh main-branch clone. It supersedes the earlier search-only inaccessible-folder findings. There are 8,504 exact file hashes, 16 line-ending-only CSV equivalents, four matching release checkpoints, and six equivalent native Docs/Sheets exports. Both stored CAR_VS_NYR clips match; seven other match folders have complete empty listings.
 
-The existing data, papers and dependencies retain their upstream terms. See the main README and VIP-HTD guide for provenance; this branch does not grant new rights to third-party material.
+**One original video remains missing:** `videos/Dart_Empy_Ice.mov` (254,996,600 bytes). It needs durable preservation, such as a GitHub release asset. The external ZIP has manual and scripted preparation instructions, but full reconstruction/parity has not been validated. Retain those Drive originals.
+
+The strict archive verifier now runs against actual label contents and reports nine pre-existing out-of-range boxes across six SHL files, mirrored in train/validation copies (18 reported locations). The pairing and hash checks pass; the content check intentionally fails until a separately documented label cleanup is performed. The original research labels remain unchanged.
+
+The [verification record](docs/VERIFICATION.md) distinguishes actual file preservation checks from utility tests and ML execution. Dependency-stack validation, VIP-HTD reconstruction, training, ONNX load/export, inference and score reproduction remain unexecuted.
+
+Existing data, papers and dependencies retain their upstream terms. This branch does not grant new rights to third-party material.
