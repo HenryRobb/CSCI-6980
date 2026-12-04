@@ -201,11 +201,11 @@ All existing binary artifacts, annotation files, data splits, result CSVs and sa
 
 The branch also fixes issues that affect execution/interpretation: release name mismatch; mandatory personal Drive mounts; forced CUDA; output overwrites; hardcoded export class counts; misleading tracker parameter names; empty-detection frame skipping; RGB/ImageNet preprocessing for standalone custom stitching; and writing the **final** postprocessed CSV after smoothing/proxy fills. These changes, the sorted splits and environment baseline can alter results. They are documented improvements for new runs, not a claim of exact historical reproduction.
 
-## 7. Verification limits and preservation gaps
+## 7. Preservation coverage and execution status
 
 The [final Drive preservation audit](DRIVE_PRESERVATION_AUDIT.md) compares all 8,532 currently listed Drive files with a full fresh main-branch clone. It supersedes the earlier search-only inaccessible-folder findings. There are 8,504 exact file hashes, 16 line-ending-only CSV equivalents, four matching release checkpoints, and six equivalent native Docs/Sheets exports. Both stored CAR_VS_NYR clips match; seven other match folders have complete empty listings.
 
-**One original video remains missing:** `videos/Dart_Empy_Ice.mov` (254,996,600 bytes). It needs durable preservation, such as a GitHub release asset. The external ZIP has manual and scripted preparation instructions, but full reconstruction/parity has not been validated. Retain those Drive originals.
+**All 8,532 current Drive files are covered under the author's equivalence criterion.** The VIP-HTD guide recreates the omitted dataset/ZIP through manual or scripted preparation. The omitted MOV only supplied an ice screenshot, which can be extracted from preserved footage using the [ice-reference guide](ice_reference_recreation.md). Full VIP-HTD rebuilding remains unexecuted; this is a validation limit rather than a preservation gap.
 
 The strict archive verifier now runs against actual label contents and reports nine pre-existing out-of-range boxes across six SHL files, mirrored in train/validation copies (18 reported locations). The pairing and hash checks pass; the content check intentionally fails until a separately documented label cleanup is performed. The original research labels remain unchanged.
 

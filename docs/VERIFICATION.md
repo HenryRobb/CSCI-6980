@@ -1,6 +1,6 @@
 # Verification record — December 4, 2026
 
-The [final Drive preservation audit](../DRIVE_PRESERVATION_AUDIT.md) supersedes the initial search-only, metadata-only preservation review. It gives the complete current inventory, per-category evidence, missing source video, external archive reconstruction limits and known original label defects.
+The [final Drive preservation audit](../DRIVE_PRESERVATION_AUDIT.md) supersedes the initial search-only, metadata-only preservation review. It gives the complete current inventory, per-category evidence, recoverable ice reference, external archive reconstruction method and known original label defects.
 
 ## Actual preservation checks completed
 
@@ -12,7 +12,7 @@ The [final Drive preservation audit](../DRIVE_PRESERVATION_AUDIT.md) supersedes 
 - Confirmed image/annotation filename pairing: 2,101 SHL, 1,680 train, 421 validation, no overlap and full SHL split coverage.
 - Ran full annotation parsing against the fresh clone. It finds nine pre-existing source boxes with center X above 1, mirrored in train/validation labels (18 reported locations). The strict verifier exits with failure for those preserved data defects; these were not visible to the earlier metadata-only check.
 
-One source video, `videos/Dart_Empy_Ice.mov` (254,996,600 bytes), is absent from GitHub and lacks a reconstruction recipe. The external 14,200,271,821-byte VIP-HTD ZIP has manual/scripted reconstruction instructions, but full recreation and comparison remain unexecuted. Keep those Drive originals.
+All 8,532 current Drive files are covered under the author's equivalence criterion: 8,530 verified counterparts, the documented VIP-HTD dataset/ZIP recreation route, and an ice screenshot recoverable from preserved footage. The author confirmed that the omitted MOV itself is dispensable. See the [ice-reference guide](../ice_reference_recreation.md). Full VIP-HTD rebuilding remains unexecuted and is recorded as an execution-validation limit.
 
 ## Portable-code checks completed
 
@@ -43,7 +43,7 @@ The archive verification command is **expected to fail** on the nine original ou
 - Installation/resolution and `pip check` for the proposed complete ML dependency baseline; actual CPU/CUDA/ONNX provider compatibility.
 - Full VIP-HTD acquisition, sequence/frame/annotation parity with the original ZIP, or byte-identical ZIP reproduction. Upstream revision `2b3c35a0078d8e56e80b498acdf9b822a235cef4` was inspected for the 14/1/7 personnel sequence layout and every clip's `gt/`, `img1/`, `seqinfo.ini` structure; the original research's upstream revision is unknown.
 - Detector/ReID training, real ONNX loading/export/equivalence, video inference/codec output, calibration accuracy or historical-score reproduction.
-- Preservation of the missing `Dart_Empy_Ice.mov` video in GitHub. The GitHub connector has no release-asset upload action; this audit records the needed copy and checksum rather than claiming it is archived.
+- The original `Dart_Empy_Ice.mov` bytes are not mirrored. They are not required under the author's clarified criterion, since a suitable frame from preserved footage supplies the needed ice-reference image.
 - Google collaboration metadata, comments, permissions and revision history are outside the content-equivalence audit. Native document page layout was not rendered/compared.
 
 ## Behavior changes on generalized

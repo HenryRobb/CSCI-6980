@@ -1,6 +1,6 @@
 # Google Drive Preservation Audit — December 4, 2026
 
-**One confirmed source-file gap remains: `videos/Dart_Empy_Ice.mov`. Do not delete the original Drive project yet.** Almost all material is already preserved in GitHub with content verification; the external VIP-HTD ZIP has a documented reconstruction route, but that reconstruction has not been executed and compared with the original ZIP.
+**All 8,532 currently inventoried Drive files are covered under the project author's criterion: preserved research content or a documented way to recreate its required function/data.** There are 8,530 verified GitHub/release equivalents, a VIP-HTD archive reconstruction guide, and a recoverable ice-reference screenshot. Full VIP-HTD rebuilding and ML execution have not been performed in this audit.
 
 This report supersedes the earlier search-based statements that only 11 root items were visible and that clip/video/checkpoint contents could not be listed. Direct paginated folder listing exposed the complete current inventory. Search results were not a complete folder inventory.
 
@@ -15,7 +15,9 @@ This report supersedes the earlier search-based statements that only 11 root ite
 
 The GitHub snapshot was read-only for this audit. The documentation updates preserve all original notebooks, annotations, datasets, models and results on main. The generalized branch remains a separate adaptation branch, with no PR or merge requested.
 
-## Complete file classification
+## Complete file classification and acceptance criterion
+
+The author clarified that equivalent research utility/data is sufficient. The omitted MOV supplied an ice screenshot that can be replaced from preserved footage, and the VIP-HTD guide is the intended replacement for storing the large ZIP. These are accepted reconstruction routes, rather than preservation gaps. Execution validation is recorded separately.
 
 | Classification | Drive files | Verification |
 | --- | ---: | --- |
@@ -24,24 +26,21 @@ The GitHub snapshot was read-only for this audit. The documentation updates pres
 | Large YOLO checkpoints in the release | **4** | Drive checksums match the release's published SHA-256 values and exact byte sizes. See the release transfer check below. |
 | Native Google Docs with Word equivalents | **4** | Complete retrieved document text matches exported Word text after whitespace normalization. The GPU report also preserves all ten image contents byte-for-byte. |
 | Native Google Sheets with Excel equivalents | **2** | All populated cell values match the archived XLSX data: 137 rows × 18 populated columns for ground truth; 1,429 rows × 7 populated columns for early trajectories. Formula-mode reads returned the same values, with no additional formula expressions. |
-| External archive with a reconstruction guide | **1** | `external_player_data.zip`; upstream layout checked and manual/script preparation documented. Full reconstruction and comparison remain unexecuted. |
-| Missing source video | **1** | `videos/Dart_Empy_Ice.mov` has no GitHub counterpart or established reconstruction recipe. |
+| Reproducible external dataset/archive | **1** | `external_player_data.zip` is intentionally replaced by the VIP-HTD guide, with manual and scripted dataset preparation and optional ZIP creation. Full rebuilding remains unexecuted. |
+| Recoverable ice-reference function | **1** | `videos/Dart_Empy_Ice.mov` was only needed for an ice screenshot. A suitable frame from preserved footage replaces that function; see the screenshot recreation guide. |
 | **Total** | **8,532** | Every currently listed Drive file is classified. |
 
 Matching exported native document content does not preserve Google collaboration metadata, revision history or guarantee identical page layout. This audit addresses the research content, data and stored binaries, rather than Drive sharing state or historical deletions.
 
-## Confirmed missing video
+## Recoverable ice-reference screenshot
 
-Exact Drive name: **`videos/Dart_Empy_Ice.mov`** (the spelling `Empy` is the source filename).
+The author confirmed that `videos/Dart_Empy_Ice.mov` was used to obtain a screenshot of the ice before play, and that a suitable frame from preserved footage provides an adequate replacement. The original video is not required for the project's research record under this clarified criterion.
 
-- Size: **254,996,600 bytes**.
-- SHA-256: `25666ed2901ce4dc88894b32e4cd6d68b85a9a09b8f9f7db4a6d9153bbb827ff`.
-- GitHub status: absent from the compared tree and existing release assets.
-- Reconstruction status: no source acquisition/extraction recipe establishes an equivalent original video. It should not be substituted with another rink video on the basis of its name.
+The [ice-reference recreation guide](ice_reference_recreation.md) explains manual screen capture, FFmpeg frame extraction, and an independent OpenCV snippet. It uses preserved source footage and records the source/time of the selected frame. Camera/view suitability remains relevant when an image is used for calibration.
 
-**Required preservation action:** copy the original video to a GitHub release or another durable archive, verify the above checksum, and add its download/location mapping to the repository. At approximately 255 MB it exceeds GitHub's ordinary per-file Git limit, so it should be handled as a release asset rather than added as a regular Git blob. The connected GitHub editing tools do not expose release-asset upload, and this audit has not uploaded the file. Until that action is complete, the repository cannot be certified as containing or recreating every source file.
+For provenance, the omitted MOV was 254,996,600 bytes, with SHA-256 `25666ed2901ce4dc88894b32e4cd6d68b85a9a09b8f9f7db4a6d9153bbb827ff`. Its original bytes are not stored in GitHub; preserving its required screenshot function is sufficient. No release upload of the original MOV is needed for this acceptance criterion.
 
-## VIP-HTD archive: equivalent reconstruction, not an identical ZIP promise
+## VIP-HTD archive reconstruction
 
 Drive `external_player_data.zip` is **14,200,271,821 bytes** (approximately 14.20 GB / 13.23 GiB), SHA-256 `ef673e798d95ba6d16561bc8bfb6aec5e80e295e3906cf4147532d036fdc1c5b`.
 
@@ -49,7 +48,7 @@ It is intentionally absent from GitHub. The [VIP-HTD guide](vip_htd_re_id_setup_
 
 At the inspected upstream commit [`2b3c35a`](https://github.com/harshap-ai/VIP-HTD/tree/2b3c35a0078d8e56e80b498acdf9b822a235cef4), personnel-level format has **22 sequences**: 14 train, 1 validation and 7 test. Every sequence directory exposes `gt/`, `img1/` and `seqinfo.ini`. This confirms the documented source organization. It does not prove that every frame was downloaded, or establish parity with the original Drive ZIP; the research did not record the upstream revision used to create that ZIP.
 
-Keep the original ZIP until a replacement has been built and its sequence/frame/annotation inventory compared. ZIP timestamps/compression can differ even for equivalent extracted research data. Archived ReID checkpoints and ONNX files are already preserved and do not require retraining to recover the original model.
+The guide is the intended reproducible equivalent for the omitted ZIP. It recreates the training input and can package the prepared clip directories as `external_player_data.zip`. ZIP timestamps/compression may vary; the relevant result is the usable frame/annotation dataset. Full rebuilding has not been executed in this audit, so its execution status remains untested rather than a missing documentation item. Archived ReID checkpoints and ONNX files are already preserved and do not require retraining to recover the original model.
 
 ## Clip-folder coverage
 
@@ -87,4 +86,4 @@ The strict generalized verifier consequently exits with a failure when parsing t
 
 The archive was freshly cloned and its stored binaries/content compared; that is stronger than the earlier metadata-only review. It does **not** execute detector/ReID training, ONNX loading/export, video inference, calibration or historical-score reproduction. The generalized dependency environment has not been installed or validated as a complete ML stack. The utility tests and notebook source checks are recorded separately in the generalized verification guide.
 
-The preservation conclusion is therefore: **8,530 current Drive files have verified GitHub/release equivalents; one external ZIP has a documented but unvalidated reconstruction route; one original video still needs preservation.**
+The preservation conclusion is therefore: **all 8,532 current Drive files are accounted for under the author's equivalence criterion: 8,530 verified GitHub/release equivalents plus two accepted reconstruction routes. No remaining preservation gap is identified in the current inventory.** Full VIP-HTD rebuilding and ML execution remain separate unexecuted validation steps.
