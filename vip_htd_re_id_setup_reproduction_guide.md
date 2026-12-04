@@ -6,7 +6,7 @@ This guide explains the original notebooks on `main`, corrects the earlier layou
 
 **Reuse the archived model:** the repository already includes eight checkpoints in `ReID_Checkpoints/` and the exported `resnet50_vip_reid.onnx` plus `resnet50_vip_reid.onnx.data`. You do not need to download VIP-HTD to use that feature extractor for tracking. Keep the two ONNX files in the same directory; the graph references its external tensor file.
 
-**Retrain:** acquire VIP-HTD, prepare its sequence directories, run `reid_model_training.ipynb`, then export the chosen checkpoint with `format_custom_reid.ipynb`. The original large `external_player_data.zip` is not tracked. Its earlier approximate 13.23 GB size is a historical estimate, not a measured download in this audit; reserve ample disk space for the upstream clone, copied frames, archive and training outputs.
+**Retrain:** acquire VIP-HTD, prepare its sequence directories, run `reid_model_training.ipynb`, then export the chosen checkpoint with `format_custom_reid.ipynb`. The original large `external_player_data.zip` is not tracked. Drive metadata records 14,200,271,821 bytes (14.20 GB / 13.23 GiB); reserve ample disk space for the upstream clone, copied frames, archive and training outputs. The archive itself has not been downloaded or reconstructed in this audit.
 
 Retraining is not a promise of byte-identical weights or identical scores. The original notebook does not preserve a complete environment lock, initialization RNG state or exact clip split manifest. Its unsorted directory enumeration can change the seeded split. The archived checkpoints are the evidence of the original training run.
 
@@ -21,7 +21,7 @@ git clone https://github.com/harshap-ai/VIP-HTD.git VIP-HTD
 git -C VIP-HTD rev-parse HEAD
 ```
 
-Record the returned revision in your experiment notes. The original project did not record its upstream revision; use of today's upstream checkout cannot establish exact historical parity. Acquisition time and storage depend on the upstream revision and transfer method. Confirm the full frame data was retrieved, rather than assuming a successful clone proves completeness.
+Record the returned revision in your experiment notes. The original project did not record its upstream revision; use of today's upstream checkout cannot establish exact historical parity. The audit inspected upstream revision `2b3c35a0078d8e56e80b498acdf9b822a235cef4`, which has 14 train, 1 validation and 7 test personnel-level sequences. Acquisition time and storage depend on the upstream revision and transfer method. Confirm the full frame data was retrieved, rather than assuming a successful clone proves completeness.
 
 The expected structure is **full frames plus bounding-box annotations**, not pre-cropped identity folders:
 
@@ -55,6 +55,20 @@ external_player_data/
 Avoid an extra `external_player_data/external_player_data/` nesting level. Check every annotation-referenced frame exists, all three source splits were examined, and clip names are unique before flattening. The original notebook silently skips missing split directories and merges existing destination directories; it does not perform those validations.
 
 Flattening removes the upstream train/validation/test directory partition. The research training code subsequently makes its **own clip-level 70/15/15 split** with `random_state=42`. This protocol differs from evaluating on the upstream official test split. The generalized workflow sorts the clip list and saves the resulting split manifest; it is still a project-specific split, not an official VIP-HTD benchmark protocol.
+
+### Manual preparation without the project script
+
+You can prepare the same training input entirely in a file manager; `prepare_vip.py` is optional.
+
+1. Obtain the upstream VIP-HTD files from the linked repository. You can use GitHub's **Code → Download ZIP** and extract it, or clone it. Confirm the actual frame images were acquired; a folder containing only annotations or Git LFS pointer text is insufficient.
+2. Create a **new empty destination folder**, for example `external_player_data_manual`, outside the upstream checkout and outside the archived project inputs.
+3. Open `VIP-HTD/personnel-level-format/train`. Copy each **whole clip folder** into the new destination, preserving its name and all contents. A copied clip must contain `gt/gt.txt` and `img1/` directly inside it.
+4. Repeat for `personnel-level-format/validation` and `personnel-level-format/test`. If a clip name already exists, stop and compare it; do not silently replace or merge folders. Check every source clip has a destination, and record the upstream revision/download date and original split for each clip. The upstream README describes 22 sequences, but compare against the actual acquired revision rather than blindly forcing that count.
+5. Open several copied clips and then check all annotations against their frames. Each annotation row's first value is a frame number: frame `1` requires `img1/000001.jpg`, frame `42` requires `img1/000042.jpg`, and so on. The next values are person ID and the box's left, top, width and height. The training notebook creates person crops from those full frames; do not create player-ID image directories instead.
+6. The destination should contain `<CLIP>/gt/gt.txt` and `<CLIP>/img1/*.jpg`, **without** an extra `train/`, `validation/`, `test/` or nested destination-folder level. Retain the source data and a written inventory. On the generalized branch, set `HOCKEY_VIP_DATA` to this destination before opening the training notebook.
+7. If using the original main-branch Colab extraction cell, select the **clip folders inside the destination** and compress those selected folders into `external_player_data.zip`. On extraction, the clip folders must appear directly under `/content/player_data`. Copy the ZIP to your own project storage and adapt the notebook's extraction path. The generalized notebook reads the prepared directory directly, so no ZIP is required there.
+
+This manual method replaces only dataset preparation. Continue with the training → checkpoint selection → ONNX export → custom BoT-SORT steps below. The original upstream split is flattened and the research training code creates a new clip-level split; retain your source inventory so that choice is explicit. Do not delete the original Drive ZIP until you have validated the replacement data. Recreating equivalent frames/annotations does not promise byte-identical ZIP compression, timestamps or a match to an unrecorded historical upstream revision.
 
 ## 4. Environment and original training behavior
 
@@ -126,4 +140,8 @@ The fixed homography and 30 FPS in `Hockey_Analytics.ipynb` are specific to the 
 
 ## 8. What remains unverified
 
-This guide was checked against the repository notebook code, release metadata and upstream documentation. The audit did not download/compare the original Drive binaries, acquire the full VIP-HTD dataset, execute training, load the archived ONNX model, run tracking, or reproduce the recorded scores. Drive match folders exposed no files through the connected service, so full original clip preservation remains unresolved. Upstream acquisition instructions are not proof that missing Drive clips are identical to upstream data.
+The [final Drive preservation audit](DRIVE_PRESERVATION_AUDIT.md) supersedes the earlier search-only findings. It compares all currently listed Drive files with a fresh GitHub clone: 8,504 exact SHA-256 matches, 16 CSVs differing only in line endings, four release checkpoints with matching hashes, and six equivalent native-document/spreadsheet exports. The GPU report's ten embedded images also match. Seven match folders return complete empty listings; both CAR_VS_NYR clips match by hash.
+
+One original video, `videos/Dart_Empy_Ice.mov` (254,996,600 bytes), remains absent from GitHub and has no established reconstruction recipe. The external ZIP has the manual/script reconstruction route documented here, but it has not been rebuilt and compared with the Drive original. Keep those Drive originals until preservation/reconstruction is validated.
+
+The audit did not run training, ONNX loading/export, GPU/CPU tracking or historical-score reproduction. Full annotation validation also found nine pre-existing out-of-range boxes across six source labels, mirrored in the detector splits; these are preserved unchanged and detailed in the audit.

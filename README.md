@@ -125,21 +125,24 @@ If you intentionally reproduce the original environment, work in a separate copy
 
 ## Preservation and verification status
 
-A December 4, 2026 repository metadata check found 8,529 tracked files. Matching image and annotation basenames confirmed:
+The [final Drive preservation audit](DRIVE_PRESERVATION_AUDIT.md) traversed 35 directories across 49 listing pages and classified all **8,532 files** currently returned under the original Drive project. This supersedes the earlier search-only inventory and inaccessible-folder assumptions.
 
-| Dataset | Images | Annotations | Unmatched basenames |
-| --- | ---: | ---: | ---: |
-| SHL | 2,101 | 2,101 | 0 |
-| YOLO train | 1,680 | 1,680 | 0 |
-| YOLO validation | 421 | 421 | 0 |
+| Status | Files |
+| --- | ---: |
+| SHA-256 identical to the corresponding GitHub file | 8,504 |
+| CSV contents identical after CRLF-to-LF conversion | 16 |
+| Large YOLO checkpoints with matching release hashes | 4 |
+| Equivalent native Docs/Sheets exports, with text/data checked and GPU report images matched | 6 |
+| External VIP-HTD ZIP with a documented, unvalidated reconstruction route | 1 |
+| Missing original source video: `videos/Dart_Empy_Ice.mov` | 1 |
 
-The detector split filenames do not overlap and together cover the SHL frame filenames. This is a repository inventory check, not annotation-quality validation or a checksum comparison against Drive.
+The missing video is 254,996,600 bytes and needs a durable archived copy, preferably a GitHub release asset with the checksum recorded in the audit. The external ZIP should be kept until its replacement sequence/frame/annotation inventory is validated. **Do not delete the original Drive project yet.**
 
-The original [Drive project folder](https://drive.google.com/drive/folders/1JhcXbhnFNf00m0eD6k5okwt-K7V_5fzl) has 11 top-level items with corresponding repository files/directories. Its `clips` folder lists eight match folders: `CAR_VS_BOS`, `CAR_VS_NYR`, `CGY_VS_DAL`, `CHI_VS_TOR`, `CNTRL_VS_PAC_2019`, `PIT_VS_SJ`, `PIT_VS_WAS`, and `STL_VS_SJ`. Only `CAR_VS_NYR/001.mp4` and `002.mp4` are present in this repository's `clips/`.
+The current direct listings show seven empty match folders and two CAR_VS_NYR clips; both clips are preserved byte-for-byte. This does not establish historical deleted-file coverage.
 
-The connected Drive service returned no files inside any of those eight match folders, nor inside `videos` or `ReID_Checkpoints`. That result cannot distinguish empty folders from unavailable contents. **Drive/GitHub binary equality and full original clip coverage remain unverified.** External VIP-HTD acquisition is documented separately; it does not prove that the missing original Drive clips are identical to upstream clips. Keep the original Drive material until an independent inventory and binary comparison is complete.
+Dataset filename pairing passes: 2,101 SHL image/annotation pairs, 1,680 train and 421 validation pairs, no split overlap, and full SHL split coverage. All of these files match Drive by SHA-256. Content validation additionally identified nine pre-existing annotations with normalized center X above 1, across six source files and their split copies. They remain unchanged; strict validation reports them rather than silently altering the research data.
 
-No end-to-end detector training, ReID training, ONNX loading, GPU inference, or historical-score reproduction was performed as part of this documentation/portability audit. The generalized branch records its specific feasible checks and remaining execution limits.
+The fresh-clone/content audit does not execute ML training, ONNX loading, video inference or historical-score reproduction. See the audit and the generalized branch's verification record for the exact checks and remaining limits.
 
 ## Notes for automated readers and future contributors
 
